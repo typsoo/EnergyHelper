@@ -2,6 +2,7 @@ package dev.typsoo.energyhelper.charger;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.cache.test.autoconfigure.AutoConfigureCache;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
@@ -27,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
                 pattern = "dev\\.typsoo\\.energyhelper\\.common\\..*"
         )
 )
+@AutoConfigureCache
 class ChargerControllerTest {
 
     @Autowired

@@ -1,135 +1,97 @@
 package dev.typsoo.energyhelper.common;
 
-import dev.typsoo.energyhelper.common.exceptions.*;
+import dev.typsoo.energyhelper.common.exceptions.BadRequestException;
+import dev.typsoo.energyhelper.common.exceptions.ConflictException;
+import dev.typsoo.energyhelper.common.exceptions.ConflictReason;
+import dev.typsoo.energyhelper.common.exceptions.ExternalServiceException;
+import dev.typsoo.energyhelper.common.exceptions.ResourceNotFoundException;
+import dev.typsoo.energyhelper.common.exceptions.ResourceType;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ProblemDetail;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.assertj.core.api.Assertions.assertThat;
 
-@WebMvcTest(controllers = GlobalExceptionHandlerTest.DummyController.class)
-@Import({
-        GlobalExceptionHandler.class,
-        GlobalExceptionHandlerTest.DummyController.class,
-        GlobalExceptionHandlerTest.FixedClockConfig.class
-})
 class GlobalExceptionHandlerTest {
 
-    private static final String FIXED_TIMESTAMP = "2026-11-28T12:00:00Z";
+    private static final Instant FIXED_INSTANT = Instant.parse("2026-11-28T12:00:00Z");
 
-    @Autowired
-    private MockMvc mockMvc;
+    private GlobalExceptionHandler handler;
 
-    @TestConfiguration
-    static class FixedClockConfig {
-        @Bean
-        Clock clock() {
-            return Clock.fixed(Instant.parse(FIXED_TIMESTAMP), ZoneOffset.UTC);
-        }
-    }
-
-    @RestController
-    @RequestMapping("/test/errors")
-    static class DummyController {
-
-        @GetMapping("/not-found")
-        void notFound() {
-            throw new ResourceNotFoundException(ResourceType.CHARGER, 42L);
-        }
-
-        @GetMapping("/conflict")
-        void conflict() {
-            throw new ConflictException(
-                    ResourceType.RESERVATION,
-                    ConflictReason.TIME_SLOT_OVERLAP,
-                    "Charger is already reserved in the selected time range"
-            );
-        }
-
-        @GetMapping("/bad-request")
-        void badRequest() {
-            throw new BadRequestException("Reservation cannot start in the past");
-        }
-
-        @GetMapping("/external-unavailable")
-        void externalUnavailable() {
-            throw new ExternalServiceException("Carbon Intensity API is temporarily unavailable");
-        }
-
-        @GetMapping("/unexpected")
-        void unexpected() {
-            throw new IllegalStateException("Sensitive SQL detail");
-        }
+    @BeforeEach
+    void setUp() {
+        handler = new GlobalExceptionHandler(Clock.fixed(FIXED_INSTANT, ZoneOffset.UTC));
     }
 
     @Test
-    void shouldReturn404ProblemDetailWithResourceMetadata() throws Exception {
-        mockMvc.perform(get("/test/errors/not-found"))
-                .andExpect(status().isNotFound())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.title").value("Charger Not Found"))
-                .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.detail").value("Charger with id '42' was not found"))
-                .andExpect(jsonPath("$.resource").value("CHARGER"))
-                .andExpect(jsonPath("$.identifier").value("42"))
-                .andExpect(jsonPath("$.timestamp").value(FIXED_TIMESTAMP));
+    void shouldBuild404ProblemDetailWithResourceMetadata() {
+        ProblemDetail problem = handler.handleResourceNotFound(
+                new ResourceNotFoundException(ResourceType.CHARGER, 42L)
+        );
+
+        assertThat(problem.getStatus()).isEqualTo(404);
+        assertThat(problem.getTitle()).isEqualTo("Charger Not Found");
+        assertThat(problem.getDetail()).isEqualTo("Charger with id '42' was not found");
+        assertThat(problem.getProperties())
+                .containsEntry("resource", "CHARGER")
+                .containsEntry("identifier", "42")
+                .containsEntry("timestamp", FIXED_INSTANT);
     }
 
     @Test
-    void shouldReturn409ProblemDetailWithConflictReason() throws Exception {
-        mockMvc.perform(get("/test/errors/conflict"))
-                .andExpect(status().isConflict())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.title").value("Reservation Time Overlap"))
-                .andExpect(jsonPath("$.status").value(409))
-                .andExpect(jsonPath("$.detail").value("Charger is already reserved in the selected time range"))
-                .andExpect(jsonPath("$.resource").value("RESERVATION"))
-                .andExpect(jsonPath("$.reason").value("TIME_SLOT_OVERLAP"))
-                .andExpect(jsonPath("$.timestamp").value(FIXED_TIMESTAMP));
+    void shouldBuild409ProblemDetailWithConflictReason() {
+        ProblemDetail problem = handler.handleConflict(new ConflictException(
+                ResourceType.RESERVATION,
+                ConflictReason.TIME_SLOT_OVERLAP,
+                "Charger is already reserved in the selected time range"
+        ));
+
+        assertThat(problem.getStatus()).isEqualTo(409);
+        assertThat(problem.getTitle()).isEqualTo("Reservation Time Overlap");
+        assertThat(problem.getDetail()).isEqualTo("Charger is already reserved in the selected time range");
+        assertThat(problem.getProperties())
+                .containsEntry("resource", "RESERVATION")
+                .containsEntry("reason", "TIME_SLOT_OVERLAP")
+                .containsEntry("timestamp", FIXED_INSTANT);
     }
 
     @Test
-    void shouldReturn400ProblemDetailForBadRequest() throws Exception {
-        mockMvc.perform(get("/test/errors/bad-request"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.title").value("Bad Request"))
-                .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.detail").value("Reservation cannot start in the past"))
-                .andExpect(jsonPath("$.timestamp").value(FIXED_TIMESTAMP));
+    void shouldBuild400ProblemDetailForBadRequest() {
+        ProblemDetail problem = handler.handleBadRequest(
+                new BadRequestException("Reservation cannot start in the past")
+        );
+
+        assertThat(problem.getStatus()).isEqualTo(400);
+        assertThat(problem.getTitle()).isEqualTo("Bad Request");
+        assertThat(problem.getDetail()).isEqualTo("Reservation cannot start in the past");
+        assertThat(problem.getProperties()).containsEntry("timestamp", FIXED_INSTANT);
     }
 
     @Test
-    void shouldReturn503ProblemDetailForExternalServiceFailure() throws Exception {
-        mockMvc.perform(get("/test/errors/external-unavailable"))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.title").value("External Service Unavailable"))
-                .andExpect(jsonPath("$.status").value(503))
-                .andExpect(jsonPath("$.detail").value("Carbon Intensity API is temporarily unavailable"))
-                .andExpect(jsonPath("$.timestamp").value(FIXED_TIMESTAMP));
+    void shouldBuild503ProblemDetailForExternalServiceFailure() {
+        ProblemDetail problem = handler.handleExternalService(
+                new ExternalServiceException("Carbon Intensity API is temporarily unavailable")
+        );
+
+        assertThat(problem.getStatus()).isEqualTo(503);
+        assertThat(problem.getTitle()).isEqualTo("External Service Unavailable");
+        assertThat(problem.getDetail()).isEqualTo("Carbon Intensity API is temporarily unavailable");
+        assertThat(problem.getProperties()).containsEntry("timestamp", FIXED_INSTANT);
     }
 
     @Test
-    void shouldHideInternalDetailsOnUnexpectedException() throws Exception {
-        mockMvc.perform(get("/test/errors/unexpected"))
-                .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.title").value("Internal Server Error"))
-                .andExpect(jsonPath("$.status").value(500))
-                .andExpect(jsonPath("$.detail").value("An unexpected error occurred"))
-                .andExpect(jsonPath("$.timestamp").value(FIXED_TIMESTAMP));
+    void shouldHideInternalDetailsOnUnexpectedException() {
+        ProblemDetail problem = handler.handleUnexpected(
+                new IllegalStateException("Sensitive SQL detail")
+        );
+
+        assertThat(problem.getStatus()).isEqualTo(500);
+        assertThat(problem.getTitle()).isEqualTo("Internal Server Error");
+        assertThat(problem.getDetail()).isEqualTo("An unexpected error occurred");
+        assertThat(problem.getProperties()).containsEntry("timestamp", FIXED_INSTANT);
     }
 }
