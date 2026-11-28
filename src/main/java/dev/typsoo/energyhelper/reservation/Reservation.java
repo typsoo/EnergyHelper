@@ -32,12 +32,12 @@ public class Reservation {
 
     protected Reservation() {}
 
-    public Reservation(Charger charger, Instant startTime, Instant endTime) {
+    public Reservation(Charger charger, Instant startTime, Instant endTime, Instant createdAt) {
         this.charger = charger;
         this.startTime = startTime;
         this.endTime = endTime;
         this.status = ReservationStatus.ACTIVE;
-        this.createdAt = Instant.now();
+        this.createdAt = createdAt;
     }
 
     public void cancel() {
