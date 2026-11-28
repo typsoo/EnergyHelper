@@ -1,7 +1,5 @@
 package dev.typsoo.energyhelper.common.exceptions;
 
-import dev.typsoo.energyhelper.common.ResourceType;
-
 import java.util.Objects;
 
 public class ResourceNotFoundException extends RuntimeException {

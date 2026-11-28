@@ -1,8 +1,5 @@
 package dev.typsoo.energyhelper.common.exceptions;
 
-import dev.typsoo.energyhelper.common.ConflictReason;
-import dev.typsoo.energyhelper.common.ResourceType;
-
 import java.util.Objects;
 
 public class ConflictException extends RuntimeException {

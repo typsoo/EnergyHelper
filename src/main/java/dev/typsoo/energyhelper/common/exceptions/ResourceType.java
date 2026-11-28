@@ -1,4 +1,4 @@
-package dev.typsoo.energyhelper.common;
+package dev.typsoo.energyhelper.common.exceptions;
 
 public enum ResourceType {
     CHARGER("Charger"),

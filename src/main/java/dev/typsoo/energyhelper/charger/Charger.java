@@ -39,6 +39,26 @@ public class Charger {
 
     protected Charger() {}
 
+    public Charger(
+            String code,
+            String name,
+            String streetAddress,
+            String city,
+            Integer powerKw,
+            Double latitude,
+            Double longitude,
+            Instant createdAt
+    ) {
+        this.code = code;
+        this.name = name;
+        this.streetAddress = streetAddress;
+        this.city = city;
+        this.powerKw = powerKw;
+        this.latitude = latitude;
+        this.longitude = longitude;
+        this.createdAt = createdAt;
+    }
+
     public Long getId() {
         return id;
     }

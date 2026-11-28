@@ -1,9 +1,6 @@
 package dev.typsoo.energyhelper.common;
 
-import dev.typsoo.energyhelper.common.exceptions.BadRequestException;
-import dev.typsoo.energyhelper.common.exceptions.ConflictException;
-import dev.typsoo.energyhelper.common.exceptions.ExternalServiceException;
-import dev.typsoo.energyhelper.common.exceptions.ResourceNotFoundException;
+import dev.typsoo.energyhelper.common.exceptions.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;

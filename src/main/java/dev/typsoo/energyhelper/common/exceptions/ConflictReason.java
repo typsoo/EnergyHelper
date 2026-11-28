@@ -1,4 +1,4 @@
-package dev.typsoo.energyhelper.common;
+package dev.typsoo.energyhelper.common.exceptions;
 
 public enum ConflictReason {
     TIME_SLOT_OVERLAP("Reservation Time Overlap");
