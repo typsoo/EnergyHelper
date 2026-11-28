@@ -1,4 +1,4 @@
-package typsoo.endergyhelper;
+package dev.typsoo.energyhelper.reservation;
 
 public enum ReservationStatus {
     ACTIVE,

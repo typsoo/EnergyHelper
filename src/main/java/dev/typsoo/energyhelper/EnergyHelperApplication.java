@@ -1,13 +1,13 @@
-package typsoo.endergyhelper;
+package dev.typsoo.energyhelper;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class EndergyHelperApplication {
+public class EnergyHelperApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(EndergyHelperApplication.class, args);
+        SpringApplication.run(EnergyHelperApplication.class, args);
     }
 
 }

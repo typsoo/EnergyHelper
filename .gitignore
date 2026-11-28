@@ -35,6 +35,11 @@ application-local.properties
 application-local.yml
 application-local.yaml
 application-secret.*
+.agents
+task.pdf
+skills-lock.json
+AGENTS.md
+STRUCTURE.md
 
 ### OS (Linux / macOS / Windows) ###
 *~

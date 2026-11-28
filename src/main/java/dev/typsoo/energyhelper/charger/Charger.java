@@ -1,4 +1,4 @@
-package typsoo.endergyhelper;
+package dev.typsoo.energyhelper.charger;
 
 
 import jakarta.persistence.*;

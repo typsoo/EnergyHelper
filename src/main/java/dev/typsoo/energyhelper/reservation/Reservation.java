@@ -1,5 +1,6 @@
-package typsoo.endergyhelper;
+package dev.typsoo.energyhelper.reservation;
 
+import dev.typsoo.energyhelper.charger.Charger;
 import jakarta.persistence.*;
 
 import java.time.Instant;

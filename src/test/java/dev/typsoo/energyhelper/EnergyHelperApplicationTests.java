@@ -1,10 +1,10 @@
-package typsoo.endergyhelper;
+package dev.typsoo.energyhelper;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class EndergyHelperApplicationTests {
+class EnergyHelperApplicationTests {
 
     @Test
     void contextLoads() {
