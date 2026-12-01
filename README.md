@@ -3,9 +3,9 @@
 REST API backend part of an app built for the Codibly
 IT Academy recruitment task.
 
-- **Live API:** `<DEPLOYED_BACKEND_URL>`
-- **Live Frontend:** `<DEPLOYED_FRONTEND_URL>`
-- **Frontend Repository:** `<FRONTEND_REPO_URL>`
+- **Live API:** https://energyhelper.onrender.com/
+- **Live Application:** https://energyhelperfront.vercel.app/
+- **Frontend Repository:** https://github.com/typsoo/EnergyHelperFront
 
 ## Tech Stack
 
