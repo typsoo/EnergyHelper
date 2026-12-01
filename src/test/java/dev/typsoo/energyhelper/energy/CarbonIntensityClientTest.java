@@ -62,7 +62,7 @@ class CarbonIntensityClientTest {
                 """;
 
         mockServer.expect(once(), requestTo(
-                        "https://api.carbonintensity.org.uk/generation/2026-11-28T00%3A00Z/2026-12-01T00%3A00Z"
+                        "https://api.carbonintensity.org.uk/generation/2026-11-28T00:00Z/2026-12-01T00:00Z"
                 ))
                 .andRespond(withSuccess(apiPayload, MediaType.APPLICATION_JSON));
 
@@ -80,7 +80,7 @@ class CarbonIntensityClientTest {
     void shouldThrowExternalServiceExceptionOnUpstreamFailureAndNotCacheErrors() {
         LocalDate errorDate = LocalDate.of(2026, 12, 5);
         mockServer.expect(once(), requestTo(
-                        "https://api.carbonintensity.org.uk/generation/2026-12-05T00%3A00Z/2026-12-08T00%3A00Z"
+                        "https://api.carbonintensity.org.uk/generation/2026-12-05T00:00Z/2026-12-08T00:00Z"
                 ))
                 .andRespond(withServerError());
 

@@ -1,0 +1,10 @@
+.git
+.gradle
+.idea
+.agents
+build
+out
+.env
+.env.*
+*.md
+task.pdf

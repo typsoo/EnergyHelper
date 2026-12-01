@@ -58,7 +58,7 @@ class CarbonIntensityClient {
         CarbonGenerationResponse response;
         try {
             response = restClient.get()
-                    .uri("/generation/{from}/{to}", fromParam, toParam)
+                    .uri("/generation/" + fromParam + "/" + toParam)
                     .retrieve()
                     .body(CarbonGenerationResponse.class);
         } catch (RestClientException ex) {
